@@ -97,6 +97,48 @@ class DashboardSmoke(unittest.TestCase):
         self.render()
         self.assertIn(f"<h1>{page}</h1>", self.html)
 
+    def explained(self, count=1):
+        """Each explanation needs its plain steps, its technical detail and no broken values."""
+        labels = [item.label for item in self.app.expander]
+        self.assertEqual(labels.count("Technical insight"), count)
+        for step in ("What it shows", "What to be careful about"):
+            self.assertEqual(self.html.count(f"<dt>{step}</dt>"), count)
+        prose = self.html + " ".join(item.value for item in self.app.markdown)
+        self.assertNotRegex(prose, r"\bnan\b|\bNone\b|\$inf")
+
+    def test_every_view_is_explained_for_both_audiences(self):
+        views = {
+            "Executive overview": [(None, 4)],
+            "Data exploration": [("Charges and people", 3), ("Groups and regions", 3),
+                                 ("Relationships", 1), ("Data and quality", 1)],
+            "Statistical insights": [("Smoking status", 2), ("BMI and smoking", 1), ("Regions", 1)],
+            "Predictive modelling": [(name, 2) for name in ("Prediction errors", "Error distribution", "Subgroups",
+                                                             "Feature importance", "Cross-validation")],
+            "Individual prediction": [(None, 1)]}
+        for page, options in views.items():
+            self.go(page)
+            for option, count in options:
+                with self.subTest(page=page, option=option):
+                    if option:
+                        self.app.main.radio[0].set_value(option)
+                        self.render()
+                    self.explained(count)
+                    self.assertIn("Questions you may have", [item.value for item in self.app.subheader])
+
+    def test_explanations_survive_a_single_record(self):
+        record = a.load_cohort().query("age == 18 and smoker == 'yes'").nlargest(1, "bmi").iloc[0]
+        self.go("Data exploration")
+        self.app.selectbox(key="filter_smoker").select("yes")
+        self.app.slider(key="filter_age").set_range(18, 18)
+        self.app.slider(key="filter_bmi").set_range(float(record.bmi), 53.13)
+        self.render()
+        self.assertIn("Showing 1 of 1,337", self.html)
+        for option, count in [("Charges and people", 3), ("Groups and regions", 3),
+                              ("Relationships", 1), ("Data and quality", 1)]:
+            self.app.main.radio[0].set_value(option)
+            self.render()
+            self.explained(count)
+
     def test_overview_filters_empty_and_reset(self):
         self.assertIn("1,337", self.html)
         self.assertEqual(len(self.app.get("plotly_chart")), 2)
