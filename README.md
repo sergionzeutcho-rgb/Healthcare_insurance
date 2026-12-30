@@ -15,7 +15,17 @@ How do insurance charges vary across groups, and how reliably can we estimate a 
 
 All amounts are in US dollars (USD). The data describe recorded charges. The period covered by each charge is unknown. [Statistical evidence](reports/statistical_validation/statistical_validation_report.md) · [Model evaluation](reports/machine_learning_validation/machine_learning_validation_report.md)
 
+## Skills demonstrated
+
+- **Data quality assurance** — [Python and pandas checks](src/v2/etl.py) validate the schema, reconcile duplicate records and test category boundaries.
+- **Statistical judgement** — [Sensitivity analysis](#regional-sensitivity-analysis) shows how unequal variation affects a regional comparison. [Interaction modelling](#age-bmi-and-charges) checks whether a single BMI slope describes both smoking groups.
+- **Predictive modelling** — [Scikit-learn pipelines](src/v2/validate_models.py) compare a Random Forest with three alternatives on the same records and examine errors by subgroup.
+- **Visual communication** — [Streamlit and Plotly](reports/dashboard/dashboard_design_decisions.md) pair interactive comparisons with plain-English findings and expandable methods.
+- **Reproducibility** — [Automated tests](tests/) check the data, statistics, model predictions and dashboard against saved evidence.
+
 ## Dashboard
+
+**Last checked 30 December 2026.** The hosted app returned HTTP 200 and all five pages passed a Chromium smoke test. [Verification details and limitations](reports/final_audit/final_repository_audit.md#deployment-status)
 
 ![Executive overview of 1,337 records showing the distribution of charges and the smoking group comparison](reports/dashboard/screenshots/overview.png)
 
@@ -46,7 +56,19 @@ Each page pairs **In simple terms** with an expandable **Technical insight**. Lo
 
 I completed the original data preparation, exploration, statistical analysis, Random Forest training, Streamlit development and deployment for Code Institute's Data Analytics Capstone Project 2. I used GitHub Copilot for development assistance and took responsibility for the analytical decisions and implementation.
 
-The [original notebook](jupyter_notebooks/Healthcare_insurance.ipynb), [training script](src/v1/train.py) and [saved model](models/v1/insurance_model.joblib) preserve that work. A later AI-assisted review checked the original findings, tested alternative assumptions, added model comparisons and introduced the v2 data checks, five-page local dashboard and automated tests. References to earlier README and dashboard line numbers in the validation reports refer to Git revision `0076e41`.
+The [original notebook](jupyter_notebooks/Healthcare_insurance.ipynb), [training script](src/v1/train.py) and [saved model](models/v1/insurance_model.joblib) preserve that work. References to earlier README and dashboard line numbers in the validation reports refer to Git revision `0076e41`.
+
+The subsequent **AI-assisted review** added the following work in stages.
+
+| Stage | What changed |
+|---|---|
+| [Statistical validation](reports/statistical_validation/statistical_validation_report.md) | Reproduced the original tests and added sensitivity checks, including Welch ANOVA and the BMI–smoking interaction. |
+| [Model comparison](reports/machine_learning_validation/machine_learning_validation_report.md) | Compared the original forest against a training-mean baseline, linear regression and Gradient Boosting. The saved predictor stayed in place. |
+| [ETL improvements](reports/data_quality/data_quality_assessment.md) | Added explicit checks and corrected five BMI category labels while retaining the source measurements. |
+| [Dashboard revision](reports/dashboard/dashboard_design_decisions.md) | Reorganised the analysis into five pages, separated filter scope from formal tests and showed the size of prediction errors. |
+| [Reproducibility](reports/reproducibility/verification.md) | Verified the project in an isolated Windows environment and documented the dependencies and 34 tests. |
+
+The five-page version was developed and checked locally before the Heroku release of `42baef6`. Earlier reports describe the deployment status at the time of each review. The [final audit](reports/final_audit/final_repository_audit.md) records the subsequent live check and GitHub Actions setup.
 
 ### Dataset
 
@@ -92,14 +114,28 @@ Welch's two-sided t-test allows the groups to have different sizes and variances
 
 Age had a stronger straight-line association with charges (Pearson *r* = 0.2983) than BMI (*r* = 0.1984) or number of children (*r* = 0.0674). These comparisons consider each field separately.
 
-The original multiple linear regression estimated **$339.25 per BMI unit** after accounting for age, sex, children, smoking status and region. It assumed a common BMI relationship across smoking groups. A later exploratory analysis allowed the slope to differ by group.
+The original multiple linear regression estimated **$339.25 per BMI unit** after accounting for age, sex, children, smoking status and region. That model assumed one slope for both groups. The later exploratory regression found a much steeper association among smokers. For non-smokers the interval includes zero, so the direction is less certain.
 
-| Smoking status | Adjusted difference in charge per BMI unit | 95% confidence interval |
-|---|---:|---:|
-| Non-smoker | $23.58 | −$20.74 to $67.89 |
-| Smoker | $1,466.65 | $1,347.42 to $1,585.87 |
+| Term in the interaction model | Adjusted estimate (USD per BMI unit) | HC3 standard error | 95% confidence interval |
+|---|---:|---:|---:|
+| Main BMI coefficient · non-smoker slope | $23.58 | $22.59 | −$20.74 to $67.89 |
+| BMI × smoking interaction · difference in slopes | $1,443.07 | $63.29 | $1,318.91 to $1,567.23 |
+| Smoker slope · sum of the two coefficients | $1,466.65 | $60.78 | $1,347.42 to $1,585.87 |
 
-The association was steeper among smokers. For non-smokers the interval includes zero. The follow-up regression used HC3 standard errors to allow for uneven residual variation. Neither estimate measures the effect of changing a person's weight.
+The interaction measures how much the BMI slope differs between groups. It is separate from the gap in mean charges. These are comparisons across records, and unmeasured differences such as medical history could influence the results. The data cannot tell us how an individual's charges would change after gaining or losing weight.
+
+<details>
+<summary>How the slopes and confidence intervals were calculated</summary>
+
+Let `B = BMI − 30` and let `S` be 0 for non-smokers and 1 for smokers. The model includes `B`, `S` and `B × S`, plus age, sex, children, region and an intercept. Centring BMI at 30 makes the smoking coefficient a comparison at BMI 30. It imposes no threshold.
+
+The slope is `β_B + S × β_interaction`. For non-smokers the interaction drops out. For smokers, adding the unrounded coefficients gives $1,466.65 per BMI unit.
+
+HC3 robust standard errors allow for unequal residual variance and adjust for the leverage of individual observations. They change the estimated uncertainty around the fitted coefficients. The smoker slope's variance includes **twice the covariance** between the two coefficients. Its interval uses that combined standard error and a t reference with 1,327 residual degrees of freedom. Adding the endpoints of separate intervals would give the wrong answer.
+
+[Method and calculation code](reports/statistical_validation/methodology_and_limitations.md) · [Archived coefficients and intervals](reports/statistical_validation/statistical_test_results.csv)
+
+</details>
 
 ### Regional sensitivity analysis
 
@@ -154,7 +190,7 @@ The forest relied most on smoking status. Randomly shuffling that field among th
 
 ## Installation & Setup
 
-Use **64-bit Python 3.12**. The tested environment was Windows x64 with Python 3.12.8. Start in the project root. If you already have the complete workspace open, skip the clone step.
+Use **64-bit Python 3.12**. The suite passed on Windows x64 with Python 3.12.8 and in a Linux container with Python 3.12.16. Start in the project root. If you already have the complete workspace open, skip the clone step.
 
 ```sh
 git clone https://github.com/sergionzeutcho-rgb/Healthcare_insurance.git
@@ -187,6 +223,8 @@ python -m streamlit run app/healthcare_app.py
 Open the local URL printed by Streamlit, normally `http://localhost:8501`. Stop the server with Ctrl+C. The app prepares v2 in memory and checks the original model's fingerprint before loading it. No training or manual export is needed. Use only the trusted project model.
 
 ## Reproduce the results
+
+The [GitHub Actions workflow](.github/workflows/tests.yml) is configured for pushes to `main`, pull requests and manual runs. It installs `requirements.txt` on Ubuntu with Python 3.12, runs `pip check` and executes the complete suite. The job summary reports the outcome and the test step logs individual results. The Windows constraints file is specific to Windows.
 
 Run these checks from the project root with the environment's interpreter. In PowerShell, replace `python` below with `.\.venv-check\Scripts\python.exe`.
 
