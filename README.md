@@ -244,4 +244,4 @@ For the complete statistical replay, follow the [calculation appendix](reports/s
 
 For a separate cleaned CSV, run `python -B src/v2/etl.py --output-dir data/v2/processed` with a destination that does not yet exist. To inspect the historical work, open the [saved notebook](jupyter_notebooks/Healthcare_insurance.ipynb) in a notebook viewer. **Running the original v1 scripts or notebook save cell can overwrite historical files.** Use the verification commands above to preserve them.
 
-[Verification record](reports/reproducibility/verification.md) · [Dashboard testing](reports/dashboard/dashboard_testing_report.md) · [Two-minute demonstration](interview_preparation/dashboard_demonstration/two_minute_walkthrough.md)
+[Verification record](reports/reproducibility/verification.md) · [Dashboard testing](reports/dashboard/dashboard_testing_report.md)
