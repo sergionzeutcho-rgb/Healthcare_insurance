@@ -50,7 +50,7 @@ Then open **Statistical insights → Regions**. The formal tests use the full sa
 
 </details>
 
-Each page pairs **In simple terms** with an expandable **Technical insight**. Look for **Validated dataset · v2** and **Original prediction model · v1** in the overview sidebar. See the [dashboard guide](reports/dashboard/dashboard_design_decisions.md) and [visualisation review](reports/dashboard/visualisation_quality_review.md).
+Each chart or result has an **In simple terms** guide: how to read it, what it shows and what to be careful about. An expandable **Technical insight** gives the method, assumptions, result and limits. Every page ends with answers to likely questions. Look for **Validated dataset · v2** and **Original prediction model · v1** in the overview sidebar. See the [dashboard guide](reports/dashboard/dashboard_design_decisions.md) and [visualisation review](reports/dashboard/visualisation_quality_review.md).
 
 ## Project scope and provenance
 
@@ -236,7 +236,7 @@ python -B src/v2/validate_models.py --check
 
 | Check | Expected outcome for this revision |
 |---|---|
-| Automated tests | 34 pass across ETL, statistics, model training, prediction and dashboard behaviour. |
+| Automated tests | 36 pass across ETL, statistics, model training, prediction and dashboard behaviour. |
 | ETL | The cleaned data and saved audit agree. The default run writes no files. |
 | Model comparison | The script refits the comparison models and checks 13 summary, 40 fold, 88 subgroup and 12 importance rows. |
 

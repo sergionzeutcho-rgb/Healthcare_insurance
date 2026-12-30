@@ -14,7 +14,7 @@ This is the local Phase 5 revision of the existing Streamlit app. The original n
 | How well does prediction work? | [Predictive modelling](screenshots/model.png), Phase 3 evaluation | Compare four methods, then inspect the original forest’s errors, groups, reliance on inputs and five-fold results. |
 | What does an estimate mean? | [Individual prediction](screenshots/prediction.png), hypothetical inputs | Retain the six-input v1 predictor, alternate profile and comparable examples. Explain the risk of individual error before interpreting the number. |
 
-Every major section leads with **In simple terms**. **Technical insight** expands to show the method, assumptions or limits. This lets the presenter answer a methodological question without losing the main message.
+Every major section leads with **In simple terms**, split into how to read it, what it shows and what to be careful about. Each page closes with **Questions you may have**. **Technical insight** expands to show the method, assumptions or limits. This lets the presenter answer a methodological question without losing the main message.
 
 ## Data handover
 
