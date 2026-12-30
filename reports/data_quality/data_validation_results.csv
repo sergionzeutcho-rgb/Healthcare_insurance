@@ -1,0 +1,35 @@
+check,status,observed,expected
+input_sha256_lf,PASS,6e3894cf7d9210613f62c866684055decea694345cd4f244ecd7167041578c68,6e3894cf7d9210613f62c866684055decea694345cd4f244ecd7167041578c68
+input_rows,PASS,1338,at least 1
+input_columns,PASS,7,7
+records_with_seven_fields,PASS,1338,1338
+missing_required_cells,PASS,0,0
+valid_numeric_types,PASS,4,4
+sex_invalid,PASS,0,0
+sex_normalised_cells,INFO,0,recorded
+smoker_invalid,PASS,0,0
+smoker_normalised_cells,INFO,0,recorded
+region_invalid,PASS,0,0
+region_normalised_cells,INFO,0,recorded
+age_outside_v1_range,PASS,0,"0 outside [18, 64]"
+bmi_outside_v1_range,PASS,0,"0 outside [15.96, 53.13]"
+children_outside_v1_range,PASS,0,"0 outside [0, 5]"
+charges_outside_v1_range,PASS,0,"0 outside [1121.8739, 63770.42801]"
+input_exact_repeats,INFO,1,recorded
+normalised_duplicates_removed,INFO,1,keep first
+output_rows,PASS,1337,1337
+output_columns,PASS,10,10
+output_missing_cells,PASS,0,0
+output_duplicate_rows,PASS,0,0
+derived_fields,PASS,3,3
+csv_round_trip,PASS,exact match,exact match
+bmi_count_normal,INFO,225,recorded
+bmi_count_obese,INFO,706,recorded
+bmi_count_overweight,INFO,386,recorded
+bmi_count_underweight,INFO,20,recorded
+unchanged_v1_columns_in_order,PASS,9,9
+bmi_labels_changed_vs_v1,PASS,5,"only at 18.5, 25 and 30"
+bmi_changes_at_18.5,INFO,1,recorded
+bmi_changes_at_25,INFO,2,recorded
+bmi_changes_at_30,INFO,2,recorded
+output_sha256_lf,INFO,57f3dff819b8ee4247c824a1c363d12b44573f947d56e9f4d12d63742c6dceac,recorded

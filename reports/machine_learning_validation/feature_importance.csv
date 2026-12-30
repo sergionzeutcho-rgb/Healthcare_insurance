@@ -1,0 +1,13 @@
+model,sample,n,feature,repeats,mean_mae_increase_usd,sd_mae_increase_usd
+random_forest,holdout,268,age,20,2824.64939615013,196.721366075787
+random_forest,holdout,268,sex,20,-16.7623416455359,22.4237896646749
+random_forest,holdout,268,bmi,20,2013.76021576053,250.631283039541
+random_forest,holdout,268,children,20,376.495657576652,76.399843069956
+random_forest,holdout,268,smoker,20,7872.21936805318,597.092413629391
+random_forest,holdout,268,region,20,181.49654277876,79.0725734489696
+gradient_boosting,holdout,268,age,20,2686.75260183237,175.046939655945
+gradient_boosting,holdout,268,sex,20,13.8541863237181,23.3102702399809
+gradient_boosting,holdout,268,bmi,20,1907.35146292484,226.508272394213
+gradient_boosting,holdout,268,children,20,236.56806134948,66.9566699924439
+gradient_boosting,holdout,268,smoker,20,7866.75058931951,611.279753482731
+gradient_boosting,holdout,268,region,20,53.0037336141315,19.6604227168871

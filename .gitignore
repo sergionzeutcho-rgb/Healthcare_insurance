@@ -2,6 +2,10 @@ core.Microsoft*
 core.mongo*
 core.python*
 env.py
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 __pycache__/
 *.py[cod]
 node_modules/
@@ -9,6 +13,8 @@ node_modules/
 cloudinary_python.txt
 kaggle.json
 .venv/
+.venv-*/
+venv/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
@@ -17,8 +23,13 @@ Thumbs.db
 *.db
 .pytest_cache/
 .coverage
+.coverage.*
 htmlcov/
 dist/
 build/
 *.egg-info/
 .eggs/
+
+# Optional local exports. Keep the reference CSVs and validation reports tracked.
+/data/v2/processed/
+/outputs/
